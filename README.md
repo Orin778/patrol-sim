@@ -28,7 +28,20 @@ docker build --platform linux/amd64 -t patrol-sim .
 docker run --rm -p 127.0.0.1:8080:3000 patrol-sim
 ```
 
-验证：打开 `http://127.0.0.1:8080/` 查看仿真页面，`http://127.0.0.1:8080/api/health` 返回 `{"status":"ok"}`。容器内服务端口为 `3000`，内置独立运行所需默认配置，无需额外环境变量。
+验证：打开 `http://127.0.0.1:8080/` 查看仿真页面，`http://127.0.0.1:8080/api/health` 返回 `{"status":"ok"}`。容器内服务端口为 `3000`，内置独立运行所需默认配置，常规部署无需额外环境变量。
+
+### 子路径（反向代理）部署
+
+若应用被挂在子路径下（例如 `https://example.com/g/15/`），平台默认兜底前缀 `/app/` 会与实际 URL 不匹配导致页面白屏。后端按以下优先级推导路由前缀：
+
+1. 请求头 `X-Forwarded-Prefix`（反向代理透传，如 `/g/15`）；
+2. 环境变量 `PUBLIC_BASE_PATH`（兜底再读 `CLIENT_BASE_PATH`）。
+
+两者都缺省时沿用平台默认值，不影响本机或平台内运行。需要显式指定时：
+
+```bash
+docker run --rm -p 8080:3000 -e PUBLIC_BASE_PATH=/g/15 patrol-sim
+```
 
 常用检查：
 
